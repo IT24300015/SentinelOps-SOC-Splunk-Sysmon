@@ -1,0 +1,28 @@
+<dashboard version="1.1" theme="dark">
+  <label>1 - Security Overview</label>
+  <description>High-level summary of all security events</description>
+  <row>
+    <panel><title>Total Events (Last 24h)</title><single>
+      <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" | stats count</query><earliest>-24h@h</earliest><latest>now</latest></search>
+    </single></panel>
+    <panel><title>Process Events</title><single>
+      <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=1 | stats count</query><earliest>-24h@h</earliest><latest>now</latest></search>
+    </single></panel>
+    <panel><title>Network Events</title><single>
+      <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=3 | stats count</query><earliest>-24h@h</earliest><latest>now</latest></search>
+    </single></panel>
+    <panel><title>Registry Events</title><single>
+      <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=13 | stats count</query><earliest>-24h@h</earliest><latest>now</latest></search>
+    </single></panel>
+  </row>
+  <row>
+    <panel><title>Event Type Distribution</title><chart>
+      <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" | stats count by EventID | sort -count</query><earliest>-24h@h</earliest><latest>now</latest></search>
+      <option name="charting.chart">pie</option>
+    </chart></panel>
+    <panel><title>Event Activity Over Time</title><chart>
+      <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" | timechart count by EventID</query><earliest>-24h@h</earliest><latest>now</latest></search>
+      <option name="charting.chart">line</option>
+    </chart></panel>
+  </row>
+</dashboard>

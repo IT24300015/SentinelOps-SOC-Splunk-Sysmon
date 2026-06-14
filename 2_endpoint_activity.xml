@@ -1,0 +1,17 @@
+<dashboard version="1.1" theme="dark">
+  <label>2 - Endpoint Activity</label>
+  <description>Monitors process execution, file creation, and command activity on the Windows endpoint</description>
+  <row><panel><title>Top Processes Created (Event ID 1)</title><chart>
+    <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=1 | stats count by Image | sort -count | head 15</query><earliest>-24h@h</earliest><latest>now</latest></search>
+    <option name="charting.chart">bar</option><option name="charting.legend.placement">none</option>
+  </chart></panel></row>
+  <row><panel><title>PowerShell Executions</title><table>
+    <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=1 Image="*powershell.exe" | table _time User Image CommandLine ParentImage | sort -_time</query><earliest>-24h@h</earliest><latest>now</latest></search>
+  </table></panel></row>
+  <row><panel><title>Command Prompt (CMD) Executions</title><table>
+    <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=1 Image="*cmd.exe" | table _time User Image CommandLine ParentImage | sort -_time | head 50</query><earliest>-24h@h</earliest><latest>now</latest></search>
+  </table></panel></row>
+  <row><panel><title>File Creation Activity (Event ID 11)</title><table>
+    <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=11 | table _time Image TargetFilename User | sort -_time | head 50</query><earliest>-24h@h</earliest><latest>now</latest></search>
+  </table></panel></row>
+</dashboard>

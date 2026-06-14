@@ -1,0 +1,23 @@
+<dashboard version="1.1" theme="dark">
+  <label>3 - Network Activity</label>
+  <description>Monitors network connections and DNS queries to detect external communication and reconnaissance</description>
+  <row>
+    <panel><title>Top Destination Ports</title><chart>
+      <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=3 | stats count by DestinationPort | sort -count | head 15</query><earliest>-24h@h</earliest><latest>now</latest></search>
+      <option name="charting.chart">bar</option><option name="charting.legend.placement">none</option>
+    </chart></panel>
+    <panel><title>Top Processes Making Connections</title><chart>
+      <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=3 | stats count by Image | sort -count | head 10</query><earliest>-24h@h</earliest><latest>now</latest></search>
+      <option name="charting.chart">pie</option>
+    </chart></panel>
+  </row>
+  <row><panel><title>Network Connections (Event ID 3)</title><table>
+    <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=3 | table _time Image SourceIp DestinationIp DestinationPort | sort -_time | head 50</query><earliest>-24h@h</earliest><latest>now</latest></search>
+  </table></panel></row>
+  <row><panel><title>External Connections (Non-Local)</title><table>
+    <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=3 | search NOT (DestinationIp="10.*" OR DestinationIp="192.168.*" OR DestinationIp="172.16.*" OR DestinationIp="127.*" OR DestinationIp="::1") | table _time Image SourceIp DestinationIp DestinationPort | sort -_time | head 50</query><earliest>-24h@h</earliest><latest>now</latest></search>
+  </table></panel></row>
+  <row><panel><title>DNS Queries (Event ID 22)</title><table>
+    <search><query>index=main source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=22 | table _time Image QueryName | sort -_time | head 50</query><earliest>-24h@h</earliest><latest>now</latest></search>
+  </table></panel></row>
+</dashboard>
